@@ -1,0 +1,46 @@
+Understanding Retrieval-Augmented Generation
+
+Retrieval-Augmented Generation, usually shortened to RAG, is a technique that
+connects a language model to an external knowledge source. Instead of relying
+only on what the model learned during training, a RAG system first retrieves
+relevant passages from a document collection and then uses those passages as
+context when producing an answer. This makes answers more accurate, easier to
+verify, and simple to update, because changing the documents changes the
+answers without retraining the model.
+
+How a RAG pipeline works
+
+A typical RAG pipeline has two phases: indexing and querying. During indexing,
+documents are loaded and split into smaller pieces called chunks. Chunking
+matters because embedding models work best on short, focused passages, and
+because retrieval should return the specific paragraph that answers a
+question rather than an entire book. Each chunk is converted into a vector
+embedding by an embedding model such as a sentence-transformer. The vectors
+are stored in a vector index, for example FAISS, which can search millions of
+vectors by similarity in milliseconds.
+
+During querying, the user's question is embedded with the same model, and the
+index returns the chunks whose vectors are closest to the question vector.
+Those retrieved chunks are then given to the answering step. In a generative
+setup, a large language model reads the chunks and writes an answer. In an
+extractive setup, the system selects the sentence from the retrieved chunks
+that best matches the question. This project uses the extractive approach so
+it can run fully locally on a CPU.
+
+Why chunk overlap is used
+
+When a document is split into chunks, an answer can be cut in half at a chunk
+boundary. Overlapping chunks repeat the last few words of one chunk at the
+start of the next, which reduces the chance that important context is lost at
+a boundary. A common setting is a chunk of about 100 to 200 words with an
+overlap of 20 to 30 words.
+
+Limitations of RAG
+
+RAG is only as good as its retrieval step. If the retriever fails to find the
+right chunk, the answer will be wrong or incomplete no matter how strong the
+answering model is. RAG systems also inherit errors and outdated information
+from their source documents, so document quality and freshness matter.
+Finally, embedding similarity measures topical closeness, not truth, so
+production systems usually add re-ranking, citations, and human review for
+high-stakes answers.

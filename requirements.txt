@@ -1,0 +1,4 @@
+sentence-transformers>=2.2
+faiss-cpu>=1.7
+numpy>=1.24
+pypdf>=4.0
